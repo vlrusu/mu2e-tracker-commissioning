@@ -1,0 +1,110 @@
+diff --git a/.github/workflows/nightly-ci-dashboard.yml b/.github/workflows/nightly-ci-dashboard.yml
+index 05370df6..386488fa 100644
+--- a/.github/workflows/nightly-ci-dashboard.yml
++++ b/.github/workflows/nightly-ci-dashboard.yml
+@@ -32,38 +32,11 @@ jobs:
+         echo "lcov_html_report_path=lcov_report" >> "$GITHUB_OUTPUT"
+         echo "doxy_html_path=doxygen" >> "$GITHUB_OUTPUT"
+ 
+-    - name: Get workflow run IDs
+-      id: run_ids
++    - name: Download artifacts
++      id: download
+       run: |
+-        doxy_id=$(gh run list --repo Mu2e/otsdaq-mu2e -e schedule \
+-                              --workflow "mu2e-develop-cpp-ci.yml" \
+-                              --limit 1 --status success \
+-                              --json databaseId --jq '.[0].databaseId')
+-        lcov_id=$(gh run list --repo Mu2e/.github \
+-                              --workflow "Create Mu2e LCOV coverage report" \
+-                              --limit 1 --status success \
+-                              --json databaseId --jq '.[0].databaseId')
+-        echo "doxy_id=$doxy_id" | tee -a "$GITHUB_OUTPUT"
+-        echo "lcov_id=$lcov_id" | tee -a "$GITHUB_OUTPUT"
+-
+-    - name: Fetch Doxygen docs
+-      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+-      with:
+-        name: doxygen
+-        github-token: ${{ secrets.BOT_CI_ISSUES }}
+-        repository: Mu2e/otsdaq-mu2e
+-        path: ${{ steps.set_paths.outputs.doxy_html_path }}
+-        run-id: ${{ steps.run_ids.outputs.doxy_id }}
+-
+-    - name: Download lcov html report
+-      id: download_lcov
+-      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+-      with:
+-        name: code_coverage
+-        github-token: ${{ secrets.BOT_CI_ISSUES }}
+-        path: ${{ steps.set_paths.outputs.lcov_html_report_path }}
+-        run-id: ${{ steps.run_ids.outputs.lcov_id }}
+-        repository: "Mu2e/.github"
++        gh run download --repo Mu2e/otsdaq-mu2e -n doxygen -D ${{ steps.set_paths.outputs.doxy_html_path }}
++        gh run download --repo Mu2e/.github -n code_coverage -D ${{ steps.set_paths.outputs.lcov_html_report_path }}
+ 
+     - name: Checkout repo
+       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+diff --git a/README.md b/README.md
+index 6ae00524..9b9ed677 100644
+--- a/README.md
++++ b/README.md
+@@ -4,21 +4,21 @@ This package is a part of the Mu2e TDAQ Suite
+ 
+ ## Common DAQ Repositories
+ 
+-* [artdaq-core-mu2e](https://mu2e.github.io/daq-operations/doxygen/artdaq-core-mu2e): _artdaq_ Fragment data formats
+-* [mu2e-pcie-utils](https://mu2e.github.io/daq-operations/doxygen/mu2e-pcie-utils): PCIe Device Driver and interface library
+-* [artdaq-mu2e](https://mu2e.github.io/daq-operations/doxygen/artdaq-mu2e): Core data acquisition code
+-* [otsdaq-mu2e](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e): Slow controls and Front-End Interface
+-* [otsdaq-mu2e-dqm](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-dqm): DQM interface and tools
+-* [mu2e-trig-config](https://mu2e.github.io/daq-operations/doxygen/mu2e-trig-config): Trigger path FHiCL generation utilities
++* [artdaq-core-mu2e](https://mu2e.github.io/otsdaq-mu2e/doxygen/artdaq-core-mu2e): _artdaq_ Fragment data formats
++* [mu2e-pcie-utils](https://mu2e.github.io/otsdaq-mu2e/doxygen/mu2e-pcie-utils): PCIe Device Driver and interface library
++* [artdaq-mu2e](https://mu2e.github.io/otsdaq-mu2e/doxygen/artdaq-mu2e): Core data acquisition code
++* [otsdaq-mu2e](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e): Slow controls and Front-End Interface
++* [otsdaq-mu2e-dqm](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-dqm): DQM interface and tools
++* [mu2e-trig-config](https://mu2e.github.io/otsdaq-mu2e/doxygen/mu2e-trig-config): Trigger path FHiCL generation utilities
+ 
+ ## Subsystem-Specific Repositories
+ 
+-* [otsdaq-mu2e-calorimeter](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-calorimeter)
+-* [otsdaq-mu2e-crv](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-crv)
+-* [otsdaq-mu2e-extmon](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-extmon)
+-* [otsdaq-mu2e-stm](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-stm)
+-* [otsdaq-mu2e-tracker](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-tracker)
+-* [otsdaq-mu2e-trigger](https://mu2e.github.io/daq-operations/doxygen/otsdaq-mu2e-trigger)
++* [otsdaq-mu2e-calorimeter](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-calorimeter)
++* [otsdaq-mu2e-crv](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-crv)
++* [otsdaq-mu2e-extmon](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-extmon)
++* [otsdaq-mu2e-stm](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-stm)
++* [otsdaq-mu2e-tracker](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-tracker)
++* [otsdaq-mu2e-trigger](https://mu2e.github.io/otsdaq-mu2e/doxygen/otsdaq-mu2e-trigger)
+ 
+ # Additional Documentation (Package-Specific)
+ 
+diff --git a/otsdaq-mu2e/FEInterfaces/CFOFrontEndInterfaceImpl.cc b/otsdaq-mu2e/FEInterfaces/CFOFrontEndInterfaceImpl.cc
+index 6e45985b..c56ccfc8 100644
+--- a/otsdaq-mu2e/FEInterfaces/CFOFrontEndInterfaceImpl.cc
++++ b/otsdaq-mu2e/FEInterfaces/CFOFrontEndInterfaceImpl.cc
+@@ -4748,7 +4748,19 @@ void CFOFrontEndInterface::SharedRunPlanStatus(__ARGS__)
+ 	std::string       divider(55, '=');
+ 	divider += "\n";
+ 
+-	result << "CFO Run Plan Status: " << __E__;
++	bool beamOnEnabled  = thisCFO_->ReadBeamOnMode();
++	bool beamOffEnabled = thisCFO_->ReadBeamOffMode();
++	bool isRunning      = beamOnEnabled || beamOffEnabled;
++
++	result << "CFO Shared Run Plan: " << (isRunning ? "RUNNING" : "OFF")
++	       << (beamOnEnabled ? " (Beam-On)" : "")
++	       << (beamOffEnabled ? " (Beam-Off)" : "") << __E__;
++
++	result << "Available chunk loop counts: {";
++	for(size_t i = 0; i < standardNValues_.size(); ++i)
++		result << (i ? ", " : "") << standardNValues_[i];
++	result << "}" << __E__;
++
+ 	result << "\n" << divider << thisCFO_->FormatRunPlanCurrentTag() << __E__;
+ 
+ 	uint64_t eventDurationInClocks = extractSharedRunPlanEventDuration();

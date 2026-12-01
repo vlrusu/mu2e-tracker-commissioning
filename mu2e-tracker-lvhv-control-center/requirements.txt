@@ -1,0 +1,7 @@
+numpy
+scipy
+pglast>=7,<9
+matplotlib
+uproot
+awkward
+Pillow>=10

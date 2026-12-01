@@ -1,0 +1,17 @@
+#include "make_n004_compat.fcl"
+physics.p2: [ EWMProducer, makeSD, makeSH ]
+physics.producers.makeSH.FitType: 1
+physics.analyzers.MakeDigiNtuple.minStrawHitDt: -1
+physics.analyzers.MakeDigiNtuple.makeCH: 0
+physics.analyzers.MakeDigiNtuple.makeTC: 0
+physics.analyzers.MakeDigiNtuple.makeCrvD: 0
+physics.analyzers.MakeDigiNtuple.makeCrvP: 0
+physics.analyzers.MakeDigiNtuple.makeCrvC: 0
+physics.analyzers.MakeDigiNtuple.makeCalD: 0
+physics.analyzers.MakeDigiNtuple.makeCalRD: 0
+physics.analyzers.MakeDigiNtuple.makeCalH: 0
+physics.analyzers.MakeDigiNtuple.makeCalC: 0
+physics.analyzers.MakeDigiNtuple.debugMode: 0
+services.message.destinations.log.categories.ArtReport.reportEvery: 10000
+services.DbService.textFile: [ "TrkPreampStraw_v2.txt", "TrkDelayRStraw.txt", "TrkPanelMap.txt", "TrkDelayPanel.txt" ]
+services.TFileService.fileName: "part0.root"

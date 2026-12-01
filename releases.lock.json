@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "layout": "bundled-with-pinned-dependencies",
+  "assembled_on": "2026-11-30",
+  "published": true,
+  "codex_tested_version": "0.172.0",
+  "components": {
+    "tools": {
+      "required_paths": [
+        "README.md",
+        "roc-programmer/roc_programmer.cc",
+        "rate-viewer/server.py",
+        "ots_run_times.py"
+      ]
+    },
+    "LVHVBox": {
+      "required_paths": [
+        "Client/MessagingConnection.py",
+        "Client/PowerSupplyServerConnection.py",
+        "Client/WireAnalogDigitalConversion.py",
+        "Client/ramp-hv.py",
+        "commands.h",
+        "common/lvhv_protocol.py",
+        "common/lvhv_protocol_generated.py",
+        "nominal-hv-dac-calibration.json",
+        "protocol/lvhv.json",
+        "Client/TripResetGuards.py",
+        "trip-reset-guards.json"
+      ],
+      "repository": "https://github.com/vlrusu/LVHVBox.git",
+      "revision": "f4488d7301917bd7b8d33a0f84377bd1264166bf",
+      "files": {
+        "Client/MessagingConnection.py": {
+          "upstream_sha256": "676094c81d9029b2a96f1689ab5e8e32792c2d6d87c8cab95dc5cc91273af92b",
+          "sha256": "676094c81d9029b2a96f1689ab5e8e32792c2d6d87c8cab95dc5cc91273af92b"
+        },
+        "Client/PowerSupplyServerConnection.py": {
+          "upstream_sha256": "c8c75740a85d91775221be3f60eb217854df586009b84d5acce2cc2c66de2838",
+          "sha256": "c8c75740a85d91775221be3f60eb217854df586009b84d5acce2cc2c66de2838"
+        },
+        "Client/WireAnalogDigitalConversion.py": {
+          "upstream_sha256": "eb0a04cbffcd253b847c8f246ed20dde8a1cf2ce782a077d7cecafe7f5e7355c",
+          "sha256": "eb0a04cbffcd253b847c8f246ed20dde8a1cf2ce782a077d7cecafe7f5e7355c"
+        },
+        "Client/ramp-hv.py": {
+          "upstream_sha256": "6ba74f05f8497507132769377bcffac4e6fb29fb9ddf934f52beac56465cd97f",
+          "sha256": "6ba74f05f8497507132769377bcffac4e6fb29fb9ddf934f52beac56465cd97f"
+        },
+        "commands.h": {
+          "upstream_sha256": "ee33b8a23088a5b287d2cf24f833398aa5cf5c1204c2f9505db2c382b94f1d2b",
+          "sha256": "ee33b8a23088a5b287d2cf24f833398aa5cf5c1204c2f9505db2c382b94f1d2b"
+        },
+        "common/lvhv_protocol.py": {
+          "upstream_sha256": "c8cbd5fdd18f3e400f39202e5158116ddb0966bf203e04048fc30c31cf590f22",
+          "sha256": "c8cbd5fdd18f3e400f39202e5158116ddb0966bf203e04048fc30c31cf590f22"
+        },
+        "common/lvhv_protocol_generated.py": {
+          "upstream_sha256": "f55f189b59614d0dc790d21670116778d8d1bb68d9df3734ddfb15d007261db1",
+          "sha256": "f55f189b59614d0dc790d21670116778d8d1bb68d9df3734ddfb15d007261db1"
+        },
+        "nominal-hv-dac-calibration.json": {
+          "upstream_sha256": "38bfd76a65f02e3019753e0f3a99bd745381abbff27d73900d61526abf06b47b",
+          "sha256": "38bfd76a65f02e3019753e0f3a99bd745381abbff27d73900d61526abf06b47b"
+        },
+        "protocol/lvhv.json": {
+          "upstream_sha256": "e1cfefe6d5c309d61e4232b6c7d3d62b1493c2618f9d7bf3bc9963d25bcc3bf6",
+          "sha256": "e1cfefe6d5c309d61e4232b6c7d3d62b1493c2618f9d7bf3bc9963d25bcc3bf6"
+        },
+        "Client/TripResetGuards.py": {
+          "upstream_sha256": "87199849bb27859be920855ea76d3d7f9a6145df6181abeb63467749ced2efe5",
+          "sha256": "87199849bb27859be920855ea76d3d7f9a6145df6181abeb63467749ced2efe5"
+        },
+        "trip-reset-guards.json": {
+          "upstream_sha256": "524b4948f062662b7b1c49ab9eea175b032b52f079c0c591de1fcba73b12bdbf",
+          "sha256": "524b4948f062662b7b1c49ab9eea175b032b52f079c0c591de1fcba73b12bdbf"
+        }
+      },
+      "patches": []
+    },
+    "mu2e-tracker-lvhv-control-center": {
+      "required_paths": [
+        "lvhv-control-gui.py",
+        "assistant_ui.py",
+        "project_agent.py",
+        "panel_database.py",
+        "auto_review_policy.md",
+        "requirements-lock.txt",
+        "psu-connections.json",
+        "hv-off-defaults.json",
+        "trip-reset-guards.json"
+      ]
+    },
+    "analysis": {
+      "required_paths": [
+        "run_deltaT.py",
+        "run_occupancy.py",
+        "lookup_panel.py",
+        "station_slot_host_from_excel.csv",
+        "mnid_station_map_from_excel.csv",
+        "mnid_hv_channel_map_from_excel.csv",
+        "deltaT_job/panel_hardware.csv",
+        "occupancy_job/run.py"
+      ]
+    }
+  },
+  "repository": "https://github.com/vlrusu/mu2e-tracker-commissioning.git"
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-10-13",
+  "meaning": "Reference source revisions, not proof of equivalence to installed libraries. Requires a compatible configured Mu2e OTS/artdaq environment. Local FE/UI worktree edits are excluded; tracker Ui sources were clean.",
+  "repositories": [
+    {
+      "name": "artdaq-core-mu2e",
+      "url": "https://github.com/Mu2e/artdaq-core-mu2e.git",
+      "commit": "6f189cfdb80aa511fd1f194a618406522dd50687",
+      "observed_branch": "mu2e/ots_ops"
+    },
+    {
+      "name": "mu2e-pcie-utils",
+      "url": "https://github.com/Mu2e/mu2e-pcie-utils.git",
+      "commit": "82826bfc41e5273896b9fc76c27549558f48c2fc",
+      "observed_branch": "develop"
+    },
+    {
+      "name": "otsdaq-mu2e",
+      "url": "https://github.com/Mu2e/otsdaq-mu2e.git",
+      "commit": "b74f8dbb02bad47c8a17f15f45725f0436fb9856",
+      "observed_branch": "mu2e/ots_trk",
+      "reference_commit": "9859f35a4385fc481140381d270c26c85cda316f",
+      "patch": "patches/otsdaq-mu2e-reference.patch",
+      "patch_sha256": "a6665f180a99d34dbd5be10f47a10c27e6fb42feadf2d3f812fa1eb77defd85c"
+    },
+    {
+      "name": "otsdaq-mu2e-tracker",
+      "url": "https://github.com/Mu2e/otsdaq-mu2e-tracker.git",
+      "commit": "2b9cd2ce6ff031f1f7ff8505762c05c0d767b788",
+      "observed_branch": "mu2e/ots_ops"
+    }
+  ],
+  "observed_build_tools": {
+    "compiler": "Clang 17.0.6 (GNU frontend)",
+    "cmake": "3.31.5",
+    "root": "6.32.06",
+    "nlohmann-json": "3.11.3",
+    "cetmodules": "3.27.02",
+    "boost": "1.82.0",
+    "messagefacility": "2.11.00",
+    "artdaq-core": "v5_04_00",
+    "trace": "v3_25_00"
+  }
+}

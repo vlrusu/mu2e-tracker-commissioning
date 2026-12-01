@@ -1,0 +1,95 @@
+{
+  "psus": {
+    "psu0": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu0-measured-hv-dac-calibration.json"
+    },
+    "psu1": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu1-measured-hv-dac-calibration.json"
+    },
+    "psu2": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu2-measured-hv-dac-calibration.json"
+    },
+    "psu3": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu3-measured-hv-dac-calibration.json"
+    },
+    "psu4": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu4-measured-hv-dac-calibration.json"
+    },
+    "psu5": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu5-measured-hv-dac-calibration.json"
+    },
+    "psu6": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu6-measured-hv-dac-calibration.json"
+    },
+    "psu7": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu7-measured-hv-dac-calibration.json"
+    },
+    "psu8": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu8-measured-hv-dac-calibration.json"
+    },
+    "psu11": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu11-measured-hv-dac-calibration.json"
+    },
+    "psu14": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu14-measured-hv-dac-calibration.json"
+    },
+    "psu13": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu13-measured-hv-dac-calibration.json"
+    },
+    "psu15": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu15-measured-hv-dac-calibration.json"
+    },
+    "psu9": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu9-measured-hv-dac-calibration.json"
+    },
+    "psu12": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu12-measured-hv-dac-calibration.json"
+    },
+    "psu17": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu17-measured-hv-dac-calibration.json"
+    },
+    "psu10": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu10-measured-hv-dac-calibration.json"
+    },
+    "psu16": {
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu16-measured-hv-dac-calibration.json"
+    }
+  },
+  "trip_reset_guards": "trip-reset-guards.json"
+}

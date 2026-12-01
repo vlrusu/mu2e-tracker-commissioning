@@ -1,0 +1,342 @@
+Mu2e Tracker Commissioning — Fresh installation
+==============================================
+Checked against the packaged source on 2026-12-01.
+
+This installs a workstation GUI and assistant. It does not install or restart
+detector services, create databases, activate OTS configurations or operate HV.
+All package-relative paths below refer to your new commissioning folder.
+
+1. Obtain the commissioning source folder
+-----------------------------------------
+Clone the private commissioning repository (the owner must grant your GitHub
+account read access first):
+
+    git clone https://github.com/vlrusu/mu2e-tracker-commissioning.git
+    cd mu2e-tracker-commissioning
+
+GitHub repository credentials are separate from your FNAL LiteLLM key and SSH
+access to the detector network. A source archive from this repository also works;
+extract it and open a terminal in its root. Do not reuse another user's private
+credentials when cloning or setting up the app.
+
+Include the root launchers/modules, releases.lock.json, station_mapping.json,
+config/defaults.toml, skills/, tools/, analysis/ and
+mu2e-tracker-lvhv-control-center/ (including its JSON policies and dac/ files).
+
+Do not copy the original user's .venv, config/local.toml, API-key files, SSH
+private keys, personal runtime state or workspace/ outputs. Bootstrap recreates
+.venv and skill links. LVHVBox/ may be omitted: bootstrap fetches its required
+files from the exact GitHub commit in releases.lock.json. No source patches or
+separate DRACFirmware/LVHVBox/analysis checkouts are required.
+
+Keep the checkout in a directory writable by your user. Run the following setup
+commands from that checkout's root.
+
+2. Install prerequisites
+------------------------
+Required:
+  - Python 3.12+ with venv, pip and Tk. Python 3.14 is the tested choice.
+  - A graphical desktop/display for Tk.
+  - Git and OpenSSH client.
+  - Codex CLI on PATH for the embedded project assistant. Tested: 0.172.0;
+    doctor currently accepts versions >=0.172.0.
+  - Internet access to GitHub and the Python package index during first setup.
+
+Although bootstrap's language-version check says 3.11+, the current pinned NumPy
+and SciPy dependencies require 3.12+. Do not use Python 3.11 with this lock.
+
+macOS with Homebrew (reference platform):
+
+    brew install python@3.14 python-tk@3.14 git
+    brew install --cask codex
+    python3.14 --version
+    python3.14 -m tkinter
+    codex --version
+
+Close the small Tk demonstration window. Use python3.14 for bootstrap below.
+If you use another Python, substitute its executable consistently.
+
+Linux: install Python >=3.12, its venv/pip/Tk packages, Git and openssh-client
+using your distribution's packages. This full application has not yet been
+validated on Linux. A headless SSH terminal alone cannot display the Tk GUI.
+Codex CLI also offers npm installation (requires an appropriate Node/npm setup):
+
+    npm install -g @openai/codex@0.172.0
+    codex --version
+
+Use either a package-manager or official binary installation of Codex, not both.
+The app starts Codex with its own API-provider configuration; it does not require
+ChatGPT sign-in for this API-key workflow or a separate MCP server installation.
+
+Installation references:
+  https://github.com/openai/codex#installing-and-running-codex-cli
+  https://formulae.brew.sh/formula/python-tk@3.14
+
+3. Bootstrap the workstation environment
+----------------------------------------
+From the commissioning folder:
+
+    python3.14 bootstrap.py --dry-run
+    python3.14 bootstrap.py --install-deps
+    ./tracker doctor
+
+On another supported Python, use that executable instead of python3.14.
+If the launcher's executable permission was lost while copying, restore it:
+
+    chmod u+x tracker
+
+Bootstrap fetches the locked LVHVBox runtime files, verifies their SHA-256 hashes,
+creates this folder's .venv, installs requirements-lock.txt, generates analysis
+mapping CSV views and registers the shared skill links. It never reads API-key
+values or connects to detector hardware. It does not install system packages,
+Codex CLI, FNAL VPN/Kerberos/SSH access, ROOT/art, remote services or DB credentials.
+
+Once source files and .venv exist, an offline source/skill/mapping refresh is:
+
+    python3.14 bootstrap.py --offline
+
+Do not combine --offline with --install-deps. Launches do not download missing
+dependencies: rerun bootstrap if doctor reports missing sources. Existing
+modified LVHVBox cache files are preserved and reported, not overwritten.
+
+4. Supply your own AI credential
+--------------------------------
+Default profile: fnal (FNAL LiteLLM).
+Default endpoint: https://litellm.fnal.gov/v1
+Default model: azure/gpt-6.1-sol
+Default key file: ~/.config/mu2e-tracker-commissioning/.env.work
+
+Create the private directory and an empty key file:
+
+    mkdir -p ~/.config/mu2e-tracker-commissioning
+    chmod 700 ~/.config/mu2e-tracker-commissioning
+    touch ~/.config/mu2e-tracker-commissioning/.env.work
+    chmod 600 ~/.config/mu2e-tracker-commissioning/.env.work
+
+Open that file in your editor and enter this line, replacing the placeholder
+with your own authorized FNAL LiteLLM key:
+
+    OPENAI_API_KEY=REPLACE_WITH_YOUR_WORK_KEY
+
+The variable is named OPENAI_API_KEY even for LiteLLM. Do not put the actual key
+in a launch command, TOML configuration, source file, screenshot or Git commit.
+The selected env file is read directly; exporting a shell variable alone does
+not replace this file in the current launcher workflow.
+
+For direct OpenAI instead, create a private file at:
+
+    ~/.config/mu2e-tracker-commissioning/.env.openai
+
+It uses the same OPENAI_API_KEY variable, containing your own OpenAI API key.
+Select --profile openai; defaults are https://api.openai.com/v1 and gpt-6.1-sol.
+Model access/billing belongs to the selected provider/account.
+
+An existing key file can be selected without copying it:
+
+    ./tracker --synthetic --profile fnal --key-file /path/to/private/.env.work
+
+Without a usable AI key, the GUI still opens; sending the first assistant
+message reports a credential error. Manual controls and the native Panel Register
+use their own connections. There is currently no launcher --no-ai switch.
+
+5. Try synthetic mode first
+---------------------------
+    ./tracker --synthetic --profile fnal
+
+All detector channels and external detector data are simulated in this mode.
+Synthetic files default to workspace/synthetic inside this installation.
+Chat still needs the AI key and connectivity to the selected provider. In
+particular, the FNAL profile must be able to reach litellm.fnal.gov even though
+the detector is simulated. Direct OpenAI can be selected with --profile openai.
+
+Alternative synthetic workspace (relative to the commissioning root):
+
+    ./tracker --synthetic --profile fnal --synthetic-dir workspace/demo
+
+6. Review configuration before live use
+---------------------------------------
+Usually keep config/defaults.toml unchanged. Personal nonsecret overrides can
+go in ~/.config/mu2e-tracker-commissioning/config.toml or config/local.toml.
+The latter is Git-ignored and must not be distributed as the new user's defaults.
+
+Normal precedence: defaults.toml, then the external per-user config.toml, then
+config/local.toml. An explicit --config file overlays defaults and replaces the
+normal personal-override search. Secret values belong in the env file, not TOML.
+
+Example personal TOML override (replace the gateway username):
+
+    [profiles.fnal]
+    key_file = "~/.config/mu2e-tracker-commissioning/.env.work"
+    model = "azure/gpt-6.1-sol"
+
+    [gui]
+    ots_instance = "ots_trk"
+    ots_ssh = "mu2eshift@mu2e-cfo-01.fnal.gov"
+    ots_jump = "YOUR_FNAL_USERNAME@mu2egateway01.fnal.gov"
+
+Important nonsecret files:
+  station_mapping.json
+    Authoritative packaged station/slot/tracker/PSU/panel/channel assignments.
+    It is a dated snapshot, not live cabling verification. Do not edit generated
+    analysis CSVs separately. After an intentional mapping update, regenerate
+    views with bootstrap --offline; doctor detects stale views.
+
+  mu2e-tracker-lvhv-control-center/psu-connections.json
+    PSU-keyed ports, SSH-tunnel settings, measured DAC calibration paths and the
+    trip_reset_guards policy filename. Station/slot labels come from the mapping.
+    Calibration/policy paths are relative to this profile's directory. Every
+    referenced calibration must exist. The old mc2.json format is no longer used.
+
+  mu2e-tracker-lvhv-control-center/dac/
+    Measured per-PSU DAC calibration inputs. Retain the appropriate files for
+    the actual installation; do not substitute nominal data just to start live.
+
+  mu2e-tracker-lvhv-control-center/trip-reset-guards.json
+    Active application policy; retains MN115 / PSU2 HV3 as blocked. Its path is
+    selected by psu-connections.json and passed to all live connections. Missing
+    or invalid policy blocks resets. Rules are reread before resets; changing
+    this file does not itself operate hardware. Do not relax a rule merely to
+    get past a blocked reset request.
+
+  mu2e-tracker-lvhv-control-center/hv-off-defaults.json
+    Initial HV checkbox exclusions, not measured HV state. Loading this file
+    does not ramp or switch hardware. Use Load HV JSON / Save HV JSON in the GUI.
+    A different startup file can be selected in the TOML [gui] section using
+    hv_defaults = "my-hv-defaults.json" (relative to the GUI directory).
+
+  releases.lock.json and LVHVBox/
+    The lock pins the upstream dependency revision and file hashes. Bootstrap
+    recreates the local cache, including commands.h. There are no source patches.
+    The cache's upstream default trip-reset policy serves standalone clients;
+    the commissioning GUI uses the application policy described above.
+
+7. Arrange live FNAL network and SSH access
+------------------------------------------
+Live use requires authorized FNAL accounts and the appropriate network/VPN route.
+Authenticate using the site's approved SSH/Kerberos procedure before launching.
+The app uses SSH BatchMode=yes; it cannot stop and prompt for a login password.
+Use your own SSH identities/tickets, never a copy of the maintainer's private key.
+
+The GUI opens SSH tunnels using aliases psu0 through psu17. OTS access defaults
+to mu2eshift@mu2e-cfo-01.fnal.gov through the configured ots_jump. Panel Register
+and run-time lookups use mu2eshift on mu2e-dl-01. Access to these shared accounts
+must be authorized by the site; setting a hostname is not an access grant.
+
+Example ~/.ssh/config routing template; adapt to your authorized account/site
+settings, and merge it with existing SSH configuration rather than replacing it:
+
+    Host mu2e-gateway
+        HostName mu2egateway01.fnal.gov
+        User YOUR_FNAL_USERNAME
+
+    Host psu*
+        HostName mu2e-trk-%h.fnal.gov
+        User mu2e
+        ProxyJump mu2e-gateway
+
+    Host mu2e-dl-01 mu2e-dl-01.fnal.gov
+        HostName mu2e-dl-01.fnal.gov
+        User mu2eshift
+        ProxyJump mu2e-gateway
+
+    Host mu2e-cfo-01 mu2e-cfo-01.fnal.gov
+        HostName mu2e-cfo-01.fnal.gov
+        User mu2eshift
+        ProxyJump mu2e-gateway
+
+If your site setup requires GSSAPI authentication/delegation, use its prescribed
+OpenSSH settings and ticket setup. The TOML ots_jump is passed explicitly by
+the OTS reader, so set it to your authorized gateway route as well.
+
+Read-only checks (accept/verify SSH host identities according to site procedure
+before relying on BatchMode):
+
+    ssh -G psu0
+    ssh -o BatchMode=yes -o ConnectTimeout=10 psu0 hostname
+    ssh -o BatchMode=yes -o ConnectTimeout=10 psu7 hostname
+    ssh -o BatchMode=yes -o ConnectTimeout=10 mu2eshift@mu2e-dl-01 hostname
+
+Check the configured OTS route similarly. These hostname checks do not start
+scans or change power. A successful SSH login does not establish hardware state.
+
+8. Secrets and remote services: what belongs where
+--------------------------------------------------
+On this workstation:
+  - Your FNAL LiteLLM or OpenAI key: private external env file from step 4.
+  - Your authorized SSH private identity/agent or Kerberos tickets: normal site
+    credential mechanisms, outside the commissioning source tree.
+  - GitHub read credentials only if required to fetch the LVHVBox repository;
+    bootstrap cannot interactively prompt. No GitHub write access is needed.
+
+On the existing remote services (site administrator provisions these):
+  - Panel Register: mu2e-dcs-01:5434/run_info, schema panel_register, accessed
+    through mu2eshift@mu2e-dl-01. The adapter reads the protected setup file
+    /home/mu2eshift/.secrets/db_setup_ots.sh on dl-01. It needs remote Python 3,
+    psycopg2 and the existing database/schema permissions, including revisions
+    for note writes. Do not copy this file/password to the workstation.
+  - HV archive: mu2e-dcs-01:5434/dcs_archive. The current reader goes through
+    SSH alias psu7 and the existing noninteractive sudo Python reader route,
+    using /etc/mu2e-tracker-lvhv-tools/postgres.pgpass on that host. Remote
+    psycopg2 and authorized access must already exist. Do not create broad
+    sudo rules or copy the service credential as part of workstation setup.
+  - Run times: existing /home/mu2eshift/ots_trk/run_times.py on dl-01 and its
+    server-side run-info DB access.
+  - OTS and PSU servers: existing deployed services/configuration and access
+    permissions. Workstation bootstrap neither installs nor modifies them.
+
+There is no separate cloud Panel Register key, website login or seven-day browser
+grant needed for the native SQL-backed Panel Register. Do not substitute the old
+cloud archive/plugin for the maintained PostgreSQL register.
+
+9. Preview and launch live
+--------------------------
+    ./tracker doctor
+    ./tracker --live --profile fnal --dry-run
+    ./tracker --live --profile fnal
+
+The dry run prints the resolved command and paths, not key values. Doctor checks
+local sources, mapping/policy/calibration validity, Python dependencies, CLI and
+key-file presence; it does not authenticate to the model, test remote services,
+validate key contents or verify live hardware/OTS state.
+
+Live mode connects monitoring and exposes operational controls. Treat manual
+buttons as real hardware controls. Assistant hardware proposals retain the GUI
+preview/operator Execute flow; a launch is not authorization to ramp/reset.
+
+Useful launcher arguments:
+    --profile fnal|openai       Select model gateway/key-file defaults.
+    --model MODEL              Override the configured model alias.
+    --key-file PATH            Select a private env file, never a key value.
+    --synthetic-dir PATH       Synthetic output directory, relative to root.
+    --config PATH              Explicit nonsecret TOML override.
+    --dry-run                  Print the launch without starting it.
+    --help                     Show launch arguments.
+
+10. Common installation problems
+--------------------------------
+  Tk import error / no GUI display:
+    Install the Tk package matching the Python used to create .venv and provide
+    a graphical desktop. A different Python's Tk package does not fix this venv.
+
+  Dependency install fails on Python 3.11:
+    Use Python >=3.12 (3.14 recommended) and create a new environment with it.
+    Preserve/move the old .venv aside before rerunning bootstrap; do not copy a
+    virtualenv between machines or redirect it to another installation.
+
+  Missing source, changed LVHVBox checksum or stale CSV view:
+    Rerun bootstrap with network access for missing dependency files. Preserve
+    local cache edits elsewhere before rebuilding it. For stale generated maps,
+    use bootstrap --offline. Do not edit lock hashes just to suppress an error.
+
+  Agent unavailable / first chat fails:
+    Check codex --version, the selected env-file path, OPENAI_API_KEY entry,
+    provider/model access and connectivity. FNAL model timeouts often indicate
+    an unavailable FNAL network/VPN route; they do not establish that the key is bad.
+
+  GUI tunnels or Panel Register/archive/OTS reads fail:
+    Check BatchMode SSH first, then the relevant site's existing service access.
+    Doctor's local success does not verify those remote permissions/services.
+
+Optional ROOT/art analysis and ROC-programmer C++ builds require their separate
+site toolchains/environments. They are not prerequisites for the basic GUI or
+simulator and are not installed by this bootstrap.

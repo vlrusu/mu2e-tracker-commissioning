@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Commissioning launcher: choose an explicit synthetic or live mode."""
+from bootstrap import SetupError, tracker_main
+
+try:
+    raise SystemExit(tracker_main())
+except (SetupError, OSError, ValueError) as error:
+    raise SystemExit(str(error))

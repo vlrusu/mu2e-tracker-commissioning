@@ -1,0 +1,19 @@
+# Generated from station_mapping.json by tracker_mapping.py; do not edit.
+0,8,mu2e-trk-11,mu2e-trk-psu8
+1,5,mu2e-trk-12,mu2e-trk-psu5
+2,9,mu2e-trk-01,mu2e-trk-psu11
+3,16,mu2e-trk-04,mu2e-trk-psu17
+4,12,mu2e-trk-07,mu2e-trk-psu15
+5,11,mu2e-trk-08,mu2e-trk-psu13
+6,14,mu2e-trk-02,mu2e-trk-psu10
+7,7,mu2e-trk-05,mu2e-trk-psu7
+8,6,mu2e-trk-13,mu2e-trk-psu6
+9,17,mu2e-trk-06,mu2e-trk-psu16
+10,3,mu2e-trk-17,mu2e-trk-psu3
+11,4,mu2e-trk-14,mu2e-trk-psu4
+12,1,mu2e-trk-15,mu2e-trk-psu1
+13,0,mu2e-trk-10,mu2e-trk-psu0
+14,10,mu2e-trk-09,mu2e-trk-psu14
+15,15,mu2e-trk-03,mu2e-trk-psu12
+16,2,mu2e-trk-16,mu2e-trk-psu2
+17,13,mu2e-trk-18,mu2e-trk-psu9

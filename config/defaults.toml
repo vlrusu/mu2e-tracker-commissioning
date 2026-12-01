@@ -1,0 +1,30 @@
+default_profile = "fnal"
+
+[sources]
+tools = "tools"
+LVHVBox = "LVHVBox"
+mu2e-tracker-lvhv-control-center = "mu2e-tracker-lvhv-control-center"
+analysis = "analysis"
+
+[runtime]
+codex = "codex"
+python = ".venv/bin/python"
+
+[profiles.fnal]
+work = true
+api_base_url = "https://litellm.fnal.gov/v1"
+model = "azure/gpt-6.1-sol"
+key_file = "~/.config/mu2e-tracker-commissioning/.env.work"
+
+[profiles.openai]
+work = false
+api_base_url = "https://api.openai.com/v1"
+model = "gpt-6.1-sol"
+key_file = "~/.config/mu2e-tracker-commissioning/.env.openai"
+
+[gui]
+config = "psu-connections.json"
+header = "commands.h"
+ots_instance = "ots_trk"
+ots_ssh = "mu2eshift@mu2e-cfo-01.fnal.gov"
+ots_jump = "mu2eshift@mu2egateway01.fnal.gov"

@@ -1,0 +1,82 @@
+{
+  "rocs": [
+    {
+      "version": "GoldenV24",
+      "index": 0,
+      "fpga_image": {
+        "load_flag": 1,
+        "offset": "0x10000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCGOLDENV24.spi",
+        "verify_after_write": false
+      },
+      "bin_image": {
+        "load_flag": -1,
+        "offset": "-1",
+        "filename": "",
+        "verify_after_write": true
+      }
+    },
+    {
+      "version": "ROCV21",
+      "index": 1,
+      "fpga_image": {
+        "load_flag": 1,
+        "offset": "0x1010000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV21.spi",
+        "verify_after_write": false
+      },
+      "bin_image": {
+        "load_flag": 1,
+        "offset": "0x5080000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV21_stage3init.bin",
+        "verify_after_write": true
+      }
+    },
+    {
+      "version": "ROCV22",
+      "index": 1,
+      "fpga_image": {
+        "load_flag": 1,
+        "offset": "0x1010000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV22.spi",
+        "verify_after_write": false
+      },
+      "bin_image": {
+        "load_flag": 1,
+        "offset": "0x5010000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV22_stage3init.bin",
+        "verify_after_write": true
+      }
+    },
+    {
+      "version": "ROCV23",
+      "index": 1,
+      "fpga_image": {
+        "load_flag": 1,
+        "offset": "0x1010000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV23.spi",
+        "verify_after_write": false
+      },
+      "bin_image": {
+        "load_flag": 1,
+        "offset": "0x5010000",
+        "filename": "/home/mu2etrk/test_stand/spi_files/ROCV23_stage3init.bin",
+        "verify_after_write": true
+      }
+    }
+
+
+  ],
+  "digis": [
+    {
+      "version": "CalV6",
+      "side": "cal",
+      "filename": "/home/mu2etrk/test_stand/spi_files/CalV6.dat"
+    },
+    {
+      "version": "HVV6",
+      "side": "hv",
+      "filename": "/home/mu2etrk/test_stand/spi_files/HVV6.dat"
+    }
+  ]
+}
