@@ -21,12 +21,13 @@ from tkinter import ttk
 # this script, rather than relying on shell PYTHONPATH or a venv .pth file.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from tracker_mapping import load_connections
+from psu_ssh import ssh_command
 LVHV_CLIENT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__),
                                              '..', 'LVHVBox', 'Client'))
 if os.path.isfile(os.path.join(LVHV_CLIENT_DIR, 'PowerSupplyServerConnection.py')):
     sys.path.insert(0, LVHV_CLIENT_DIR)
 from PowerSupplyServerConnection import PowerSupplyServerConnection, require_trip_reset_allowed
-from hv_operation import HVOperation,TripResetOperation
+from hv_operation import HVOperation,TripResetOperation,acquire_ramp_lock
 from monitoring_recovery import MonitoringRecovery, MonitoringStopped
 from lv_sequence import LVActions
 from hv_profile_save import profile_from_selections, save_profile
@@ -678,7 +679,8 @@ class RowHV(ttk.Frame):
                 operation, self.connection.host, self.connection.port,
                 self.connection.header, self.subconfig.get('calibration'),
                 psu_label=self.subconfig['host'], trip_reset_guards=self.subconfig['trip_reset_guards'])
-        operation = HVOperation(self.subconfig['host'], channels, voltage, down, factory)
+        lock_factory = functools.partial(acquire_ramp_lock, transport=self.subconfig)
+        operation = HVOperation(self.subconfig['host'], channels, voltage, down, factory, lock_factory=lock_factory)
         self.operation = operation
         self.ramp_button.configure(state='disabled')
         self.down_button.configure(state='disabled')
@@ -701,7 +703,8 @@ class RowHV(ttk.Frame):
             return OperationPowerSupplyConnection(operation,self.connection.host,self.connection.port,
                 self.connection.header,self.subconfig.get('calibration'),psu_label=self.subconfig['host'],
                 trip_reset_guards=self.subconfig['trip_reset_guards'])
-        operation=TripResetOperation(self.subconfig['host'],channels,factory,require_trip_reset_allowed)
+        lock_factory=functools.partial(acquire_ramp_lock,transport=self.subconfig)
+        operation=TripResetOperation(self.subconfig['host'],channels,factory,require_trip_reset_allowed,lock_factory=lock_factory)
         self.operation=operation
         self.ramp_button.configure(state='disabled');self.down_button.configure(state='disabled')
         self.cancel_button.configure(state='normal');self.status.configure(text='Trip reset: acquiring PSU lock')
@@ -1175,19 +1178,14 @@ class DotHV(tk.Canvas):
     def _on_click(self, event):
         self.spawn_toggle()
 
-def ssh_tunnel(host, local_port, remote_port):
-    tok = [
-           'ssh',
+def ssh_tunnel(transport, local_port, remote_port):
+    tok = ssh_command(transport, options=[
            '-NT',
-           '-o', 'BatchMode=yes',
-           '-o', 'ConnectTimeout=10',
-           '-o', 'ConnectionAttempts=1',
            '-o', 'ServerAliveInterval=30',
            '-o', 'ServerAliveCountMax=3',
            '-o', 'ExitOnForwardFailure=yes',
            '-L', '127.0.0.1:%d:localhost:%d' % (local_port, remote_port),
-           host,
-          ]
+          ])
     process = sp.Popen(tok)
     with TUNNEL_LOCK:
         TUNNEL_PROCESSES.append(process)
@@ -1303,16 +1301,16 @@ def validate_hv_defaults(defaults):
 
 def connect_to(subconfig, header, offset):
     if not subconfig['tunnel']:
-        host = subconfig['host']
+        host = subconfig['hostname']
         port = subconfig['port']
     else:
-        remote = subconfig['host']
+        remote = subconfig['hostname']
         remote_port = subconfig['port']
         local_port = remote_port + offset
         host = 'localhost'
         port = local_port
 
-        tunnel = ssh_tunnel(remote, local_port, remote_port)
+        tunnel = ssh_tunnel(subconfig, local_port, remote_port)
         sleep(3.0)
         if tunnel.poll() is not None:
             raise RuntimeError(

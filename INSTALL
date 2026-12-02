@@ -182,7 +182,7 @@ Important nonsecret files:
     views with bootstrap --offline; doctor detects stale views.
 
   mu2e-tracker-lvhv-control-center/psu-connections.json
-    PSU-keyed ports, SSH-tunnel settings, measured DAC calibration paths and the
+    Explicit PSU hostnames/ports, shared SSH settings, measured DAC calibration paths and the
     trip_reset_guards policy filename. Station/slot labels come from the mapping.
     Calibration/policy paths are relative to this profile's directory. Every
     referenced calibration must exist. The old mc2.json format is no longer used.
@@ -217,22 +217,85 @@ Authenticate using the site's approved SSH/Kerberos procedure before launching.
 The app uses SSH BatchMode=yes; it cannot stop and prompt for a login password.
 Use your own SSH identities/tickets, never a copy of the maintainer's private key.
 
-The GUI opens SSH tunnels using aliases psu0 through psu17. OTS access defaults
-to mu2eshift@mu2e-cfo-01.fnal.gov through the configured ots_jump. Panel Register
-and run-time lookups use mu2eshift on mu2e-dl-01. Access to these shared accounts
-must be authorized by the site; setting a hostname is not an access grant.
+PSU routing is application configuration, not ~/.ssh/config. The GUI tunnels,
+HV-operation advisory locks and PSU archive readers share psu-connections.json.
+Each PSU entry includes its real hostname, for example:
 
-Example ~/.ssh/config routing template; adapt to your authorized account/site
-settings, and merge it with existing SSH configuration rather than replacing it:
+    "psu0": {
+      "hostname": "mu2e-trk-psu0.fnal.gov",
+      "port": 12000,
+      "tunnel": true,
+      "calibration": "./dac/psu0-measured-hv-dac-calibration.json"
+    }
+
+The top-level ssh block configures both hops:
+
+    "ssh": {
+      "user": "mu2e",
+      "port": 22,
+      "gateway": {
+        "hostname": "mu2egateway01.fnal.gov",
+        "user": null,
+        "port": 22,
+        "identity_file": null
+      },
+      "identity_file": null,
+      "gssapi_authentication": true,
+      "gssapi_delegate_credentials": true
+    }
+
+The gateway user null means your workstation login name. Set it to your FNAL
+username if different. The PSU user defaults to mu2e; use an authorized account.
+The PSU entry port is the LVHV server port (12000), while ssh.port and gateway.port
+are SSH ports (normally 22). A null gateway means direct SSH; tunnel=false means
+direct TCP to the PSU hostname (HV locks still use the configured SSH route).
+
+Both SSH hops use -F /dev/null: personal/system SSH config files are ignored for
+these PSU connections. SSH still uses its agent/default keys and known_hosts.
+For a nondefault key, put its external path (for example ~/.ssh/my_fnal_key) in
+the relevant identity_file field. Set it separately for the gateway if necessary.
+The application stores paths only and never reads/copies private-key contents.
+GSSAPI authentication/delegation are configured above; use your site's approved
+ticket procedure. BatchMode cannot prompt for passwords or encrypted-key secrets.
+
+Personal overrides without modifying the shared profile:
+
+    cp mu2e-tracker-lvhv-control-center/psu-connections.json \
+       mu2e-tracker-lvhv-control-center/psu-connections.local.json
+
+Edit the local copy's username/gateway/key paths. Then add or edit the existing
+[gui] section in config/local.toml (do not duplicate the section):
+
+    [gui]
+    config = "psu-connections.local.json"
+
+Both personal files are Git-ignored. When upgrading an older personal profile,
+merge the new ssh block and hostname fields from the shared profile before use.
+Preserve relative calibration and guard-policy
+paths when copying the profile. Hostnames/usernames are nonsecret settings; actual
+keys and tickets remain outside the repository. No live SSH check runs at bootstrap.
+
+Read-only inspection of the PSU0 route, without connecting:
+
+    python3.14 - <<'PY'
+    import subprocess
+    from psu_ssh import configured_psu, ssh_command
+    subprocess.run(ssh_command(configured_psu("psu0"), options=["-G"]), check=True)
+    PY
+
+For an authorized read-only connection check, replace options=["-G"] with
+remote=["hostname"]. This executes hostname only, without scans/power commands.
+Establish/verify host keys according to site procedure before relying on BatchMode.
+The app does not disable host-key checking or automatically accept unknown keys.
+
+OTS, Panel Register and run-time lookups have separate SSH routes. OTS defaults
+to mu2eshift@mu2e-cfo-01.fnal.gov through the TOML ots_jump. The SQL register and
+run-time reader use mu2eshift on dl-01. Those routes may still use your approved
+SSH config; no PSU aliases are required. Example config for these non-PSU routes:
 
     Host mu2e-gateway
         HostName mu2egateway01.fnal.gov
         User YOUR_FNAL_USERNAME
-
-    Host psu*
-        HostName mu2e-trk-%h.fnal.gov
-        User mu2e
-        ProxyJump mu2e-gateway
 
     Host mu2e-dl-01 mu2e-dl-01.fnal.gov
         HostName mu2e-dl-01.fnal.gov
@@ -244,20 +307,8 @@ settings, and merge it with existing SSH configuration rather than replacing it:
         User mu2eshift
         ProxyJump mu2e-gateway
 
-If your site setup requires GSSAPI authentication/delegation, use its prescribed
-OpenSSH settings and ticket setup. The TOML ots_jump is passed explicitly by
-the OTS reader, so set it to your authorized gateway route as well.
-
-Read-only checks (accept/verify SSH host identities according to site procedure
-before relying on BatchMode):
-
-    ssh -G psu0
-    ssh -o BatchMode=yes -o ConnectTimeout=10 psu0 hostname
-    ssh -o BatchMode=yes -o ConnectTimeout=10 psu7 hostname
-    ssh -o BatchMode=yes -o ConnectTimeout=10 mu2eshift@mu2e-dl-01 hostname
-
-Check the configured OTS route similarly. These hostname checks do not start
-scans or change power. A successful SSH login does not establish hardware state.
+Set TOML ots_jump to your authorized gateway route as well. Shared-account access
+must be authorized by the site; configuring a hostname does not grant access.
 
 8. Secrets and remote services: what belongs where
 --------------------------------------------------
@@ -275,7 +326,7 @@ On the existing remote services (site administrator provisions these):
     psycopg2 and the existing database/schema permissions, including revisions
     for note writes. Do not copy this file/password to the workstation.
   - HV archive: mu2e-dcs-01:5434/dcs_archive. The current reader goes through
-    SSH alias psu7 and the existing noninteractive sudo Python reader route,
+    the configured PSU7 endpoint and existing noninteractive sudo Python reader route,
     using /etc/mu2e-tracker-lvhv-tools/postgres.pgpass on that host. Remote
     psycopg2 and authorized access must already exist. Do not create broad
     sudo rules or copy the service credential as part of workstation setup.
@@ -334,7 +385,8 @@ Useful launcher arguments:
     an unavailable FNAL network/VPN route; they do not establish that the key is bad.
 
   GUI tunnels or Panel Register/archive/OTS reads fail:
-    Check BatchMode SSH first, then the relevant site's existing service access.
+    Check the resolved application PSU route and authentication first, then the
+    relevant site's existing service access.
     Doctor's local success does not verify those remote permissions/services.
 
 Optional ROOT/art analysis and ROC-programmer C++ builds require their separate

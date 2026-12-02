@@ -72,7 +72,8 @@ tracker_mapping.py validates uniqueness before the GUI connects. Original source
 and verification provenance are retained, including the adopted Geography corrections.
 
 mu2e-tracker-lvhv-control-center/psu-connections.json contains only PSU-keyed
-port, SSH-tunnel, relative calibration settings and a trip-reset policy path. Station/slot labels are
+explicit PSU hostnames, server ports, SSH settings, relative calibration paths
+and a trip-reset policy path. Station/slot labels are
 resolved from the shared mapping. mc2.json is no longer used in this package.
 
 Python lookups, assistant/archive tools and current rate-viewer routing share this
@@ -139,3 +140,25 @@ Changing a policy file does not execute a reset or otherwise change detector sta
 
 Local operation evidence, dated personal HV profiles and Panel Register captures
 are excluded by .gitignore and remain private to the workstation that created them.
+
+## Explicit PSU SSH routing
+
+The PSU tunnel, HV-operation lock and PSU archive readers use the same transport
+from psu-connections.json: each PSU has a hostname, and the top-level ssh block
+sets the remote user/port, gateway host/user/port, optional identity-file paths
+and GSSAPI settings. The gateway user defaults to the workstation login when
+set to null; set your FNAL username explicitly if it differs. A null gateway
+selects direct SSH. tunnel=false selects direct TCP to the configured hostname.
+
+These PSU commands use `ssh -F /dev/null` for both hops, so no ~/.ssh/config aliases
+or routing rules are needed. SSH still uses your agent/default keys, configured
+identity files, Kerberos tickets and normal known-host checking. Key contents
+are never read by the app or stored in configuration. With BatchMode enabled,
+passwords/encrypted-key prompts must be handled through site authentication first.
+
+For personal settings, copy the profile to psu-connections.local.json in the same
+GUI directory and select it with [gui] config = "psu-connections.local.json" in
+config/local.toml. Both files are ignored. Keep measured calibrations and the
+trip-reset policy paths intact. The INSTALL file includes the fields and checks.
+OTS, Panel Register and run-time SSH routes are separate from the PSU transport
+and retain their existing setup; this change does not move those services.

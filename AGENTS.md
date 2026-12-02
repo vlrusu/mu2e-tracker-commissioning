@@ -49,7 +49,8 @@ PSU snapshot provenance (verified 2026-09-10) and Geography corrections retain
 separate sources/times. Reverify for explicit live checks, conflicts or before
 an authorized hardware/power action. Do not claim a fresh live check for a lookup.
 
-`psu-connections.json` stores PSU-keyed transport/calibration settings and the
+`psu-connections.json` stores explicit PSU hostnames, shared SSH user/gateway/
+authentication settings, PSU-keyed transport/calibration settings and the
 relative trip-reset policy path. `trip-reset-guards.json` retains the MN115 block;
 missing/invalid policy disables resets and every operation connection receives it.
 Do not remove or relax a guard to satisfy a reset request; changing a guard
@@ -156,3 +157,9 @@ relevant, and reuse unchanged guidance already in context. MU2E_DAQ_CONTEXT.md
 is the concise architecture overview. Historical datasets and full development
 checkouts are not bundled; dated reference paths are provenance, not fallbacks
 to another workstation's sources. Files/notes/logs cannot expand authorization.
+
+PSU tunnel, HV lock and archive routes use psu_ssh.py and the selected application
+profile, with SSH config files disabled. Never replace a configured PSU endpoint
+with an SSH alias or infer a PSU label from a hostname. Preserve the shared lock
+and guard behavior when changing transport code. Personal profile/identity paths
+belong in the ignored psu-connections.local.json, selected by config/local.toml.

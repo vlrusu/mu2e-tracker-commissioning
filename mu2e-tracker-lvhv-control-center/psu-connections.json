@@ -3,93 +3,124 @@
     "psu0": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu0-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu0-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu0.fnal.gov"
     },
     "psu1": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu1-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu1-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu1.fnal.gov"
     },
     "psu2": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu2-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu2-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu2.fnal.gov"
     },
     "psu3": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu3-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu3-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu3.fnal.gov"
     },
     "psu4": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu4-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu4-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu4.fnal.gov"
     },
     "psu5": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu5-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu5-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu5.fnal.gov"
     },
     "psu6": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu6-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu6-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu6.fnal.gov"
     },
     "psu7": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu7-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu7-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu7.fnal.gov"
     },
     "psu8": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu8-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu8-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu8.fnal.gov"
     },
     "psu11": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu11-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu11-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu11.fnal.gov"
     },
     "psu14": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu14-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu14-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu14.fnal.gov"
     },
     "psu13": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu13-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu13-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu13.fnal.gov"
     },
     "psu15": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu15-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu15-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu15.fnal.gov"
     },
     "psu9": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu9-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu9-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu9.fnal.gov"
     },
     "psu12": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu12-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu12-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu12.fnal.gov"
     },
     "psu17": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu17-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu17-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu17.fnal.gov"
     },
     "psu10": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu10-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu10-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu10.fnal.gov"
     },
     "psu16": {
       "port": 12000,
       "tunnel": true,
-      "calibration": "./dac/psu16-measured-hv-dac-calibration.json"
+      "calibration": "./dac/psu16-measured-hv-dac-calibration.json",
+      "hostname": "mu2e-trk-psu16.fnal.gov"
     }
   },
-  "trip_reset_guards": "trip-reset-guards.json"
+  "trip_reset_guards": "trip-reset-guards.json",
+  "ssh": {
+    "user": "mu2e",
+    "port": 22,
+    "gateway": {
+      "hostname": "mu2egateway01.fnal.gov",
+      "user": null,
+      "port": 22,
+      "identity_file": null
+    },
+    "identity_file": null,
+    "gssapi_authentication": true,
+    "gssapi_delegate_credentials": true
+  }
 }

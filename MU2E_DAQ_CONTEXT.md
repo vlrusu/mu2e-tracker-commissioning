@@ -26,7 +26,8 @@ and SSH identities remain outside the source tree, under each user's control.
 Root station_mapping.json is the authoritative packaged assignment snapshot,
 including explicit PSU identities and retained source/verification provenance.
 tracker_mapping.py validates all 18 slots and 216 panel channels. The GUI derives
-station/slot labels from it; psu-connections.json holds only transport/calibration
+station/slot labels from it; psu-connections.json holds explicit PSU hostnames,
+SSH users/gateway/authentication options and transport/calibration
 settings and selects trip-reset-guards.json. The latter retains the MN115 rule,
 is passed to every live connection, and is rechecked before resets; missing or
 invalid policy blocks resets. Python helpers and assistant/archive tools use the same reader.
@@ -52,3 +53,11 @@ component working trees. LVHVBox/ can be omitted from distribution and recreated
 by bootstrap with GitHub access; the dependency loader, source lock, shared mapping
 reader and GUI configuration files must be included. Python dependencies are installed from the bundled lock. A relocated source checkout
 can recreate .venv; copying a virtualenv is not the distribution mechanism.
+
+PSU tunnels, HV advisory locks, PSU7 archive reads and the reusable PSU0 HV reader
+share psu_ssh.py. Both SSH hops use -F /dev/null with explicit DNS hosts/users,
+so they never depend on a user's SSH config aliases. Credentials remain in SSH
+agent/default keys, optional external identity files and Kerberos tickets; host-key
+checking remains enabled. Logical PSU labels stay independent of network endpoints
+so mappings, calibrated DAC inputs and reset guards retain their identities.
+OTS/Panel Register/run-time routes retain their separate setup.

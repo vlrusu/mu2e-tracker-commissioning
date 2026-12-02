@@ -9,6 +9,7 @@ import io
 import json
 import re
 import sys
+from psu_ssh import normalize_ssh, validate_hostname
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_MAPPING = ROOT / 'station_mapping.json'
@@ -65,8 +66,9 @@ def load_connections(path, mapping=None):
     mapping = mapping or TrackerMapping()
     path = Path(path).resolve()
     profile = json.loads(path.read_text())
-    if set(profile) != {'psus', 'trip_reset_guards'} or not isinstance(profile['psus'], dict) or not profile['psus']:
+    if set(profile) != {'psus', 'ssh', 'trip_reset_guards'} or not isinstance(profile['psus'], dict) or not profile['psus']:
         raise ValueError('Expected a PSU-keyed psu-connections.json profile, without station/slot fields')
+    ssh = normalize_ssh(profile['ssh'])
     policy = Path(profile['trip_reset_guards'])
     if policy.is_absolute() or '..' in policy.parts:
         raise ValueError('Trip-reset policy must be relative to the connection profile')
@@ -86,11 +88,17 @@ def load_connections(path, mapping=None):
             raise ValueError('Trip-reset panel label disagrees with station_mapping.json')
     identities = {r['psu'].removeprefix('mu2e-trk-'):r for r in mapping.slots}
     connections = []
+    endpoints = set()
     for name, options in profile['psus'].items():
-        if name not in identities or set(options) != {'port', 'tunnel', 'calibration'}:
+        if name not in identities or set(options) != {'hostname', 'port', 'tunnel', 'calibration'}:
             raise ValueError('Unknown PSU or invalid connection settings: ' + name)
         if type(options['port']) is not int or not 1 <= options['port'] <= 65535 or type(options['tunnel']) is not bool:
             raise ValueError('Invalid port/tunnel settings for ' + name)
+        hostname = validate_hostname(options['hostname'])
+        endpoint = (hostname.casefold(),options['port'])
+        if endpoint in endpoints:
+            raise ValueError('Duplicate PSU hostname/server-port endpoint')
+        endpoints.add(endpoint)
         calibration = Path(options['calibration'])
         if calibration.is_absolute() or '..' in calibration.parts:
             raise ValueError('Calibration paths must be relative to the connection profile')
@@ -100,7 +108,7 @@ def load_connections(path, mapping=None):
         identity = identities[name]
         connections.append(dict(slot=identity['slot'], station=identity['station'], host=name,
                                 port=options['port'], tunnel=options['tunnel'], calibration=str(calibration),
-                                trip_reset_guards=str(policy)))
+                                trip_reset_guards=str(policy),hostname=hostname,ssh=ssh))
     return {'connections':sorted(connections, key=lambda r:r['slot'])}
 
 

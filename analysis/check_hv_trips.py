@@ -8,12 +8,14 @@ from hv_trip_check.core import dt,iso,screen,subtract,merge_windows,drawdown
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent))
 from tracker_mapping import TrackerMapping
+from psu_ssh import configured_psu,ssh_command
 
 def save(path,data):
  temp=path.with_suffix(path.suffix+'.partial');temp.write_text(json.dumps(data,indent=2));temp.replace(path)
 def remote(config):
  program='CONFIG = '+repr(config)+'\n'+(ROOT/'hv_trip_check/remote_read.py').read_text()
- command=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=15','psu0','sudo -n env PGPASSFILE=/etc/mu2e-tracker-lvhv-tools/postgres.pgpass python3 -']
+ command=ssh_command(configured_psu('psu0'),options=['-T'],timeout=15,
+                     remote=['sudo','-n','env','PGPASSFILE=/etc/mu2e-tracker-lvhv-tools/postgres.pgpass','python3','-'])
  for attempt in range(2):
   p=subprocess.run(command,input=program.encode(),capture_output=True,timeout=120)
   if not p.returncode:return json.loads(gzip.decompress(p.stdout))

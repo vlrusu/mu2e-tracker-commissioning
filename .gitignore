@@ -28,3 +28,6 @@ __pycache__/
 /operations/
 /output/
 /tmp/
+
+# Per-user PSU SSH routing and identity-file paths.
+/mu2e-tracker-lvhv-control-center/psu-connections.local.json

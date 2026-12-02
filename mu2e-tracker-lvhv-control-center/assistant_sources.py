@@ -118,11 +118,12 @@ print(json.dumps(out))
 
 class Sources:
     def __init__(self, service_token="", read_token="", ssh_target="mu2eshift@mu2e-cfo-01.fnal.gov",
-                 ssh_jump="mu2eshift@mu2egateway01.fnal.gov", runner=subprocess.run, local_root=None, panel_key_store=None, panel_backend=None):
+                 ssh_jump="mu2eshift@mu2egateway01.fnal.gov", runner=subprocess.run, local_root=None, panel_key_store=None, panel_backend=None, psu_connections=None):
         self.service_token, self.read_token = service_token, read_token
         self.ssh_target, self.ssh_jump, self.runner = ssh_target, ssh_jump, runner
         self.local_root=Path(local_root if local_root is not None else Path.cwd()).resolve()
         self.panel_key_store=panel_key_store
+        self.psu_connections=psu_connections
         from panel_database import PanelDatabase
         self.panel_backend=panel_backend if panel_backend is not None else PanelDatabase(runner=runner)
 
@@ -223,9 +224,14 @@ class Sources:
         code='args = '+repr(args)+'\n'+reader
         # Reuse the established read-only archive query route. sudo supplies
         # permission to read the existing protected libpq file; no hardware IO.
-        command=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=10',
-                 '-o','ServerAliveInterval=5','-o','ServerAliveCountMax=2',
-                 'psu7','sudo','-n','python3','-']
+        import sys
+        sys.path.insert(0,str(ROOT))
+        from psu_ssh import ssh_command,configured_psu
+        transport=configured_psu('psu7') if self.psu_connections is None else self.psu_connections.get('psu7')
+        if transport is None:
+            raise ValueError('PSU7 archive transport is absent from the selected connection profile')
+        command=ssh_command(transport,options=['-T','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=2'],
+                            remote=['sudo','-n','python3','-'])
         try:
             result=self.runner(command,input=code,text=True,capture_output=True,timeout=65)
             if result.returncode:

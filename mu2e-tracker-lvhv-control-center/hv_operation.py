@@ -9,6 +9,7 @@ import select
 import subprocess
 import threading
 import time
+from psu_ssh import ssh_command,configured_psu
 
 LOCK_PATH = '/tmp/ramp-hv.lock'
 
@@ -59,9 +60,9 @@ class RampLock:
             self.process = None
 
 
-def acquire_ramp_lock(host, timeout=10):
+def acquire_ramp_lock(host, timeout=10, transport=None):
     """Lock on the actual PSU, never the localhost tunnel endpoint."""
-    if host in ('localhost', '127.0.0.1'):
+    if transport is None and host in ('localhost', '127.0.0.1'):
         lock_file = open(LOCK_PATH, 'a+')
         try:
             fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -73,14 +74,14 @@ def acquire_ramp_lock(host, timeout=10):
             raise
         return RampLock(file=lock_file)
 
-    # Use the same SSH host/alias as this GUI's tunnel and external reset.
+    # Use the exact same configured endpoint as the GUI tunnel when supplied.
     # A distinct conflict exit code separates contention from SSH/remote errors.
-    process = subprocess.Popen([
-        'ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=%d' % timeout,
-        '-o', 'ConnectionAttempts=1', '-o', 'ServerAliveInterval=5',
-        '-o', 'ServerAliveCountMax=2', host,
-        "flock -n -E 73 /tmp/ramp-hv.lock sh -c 'echo LOCKED; cat >/dev/null'",
-    ], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    options=['-T','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=2']
+    remote=["flock -n -E 73 /tmp/ramp-hv.lock sh -c 'echo LOCKED; cat >/dev/null'"]
+    if transport is None:
+        transport=configured_psu(host)
+    command=ssh_command(transport,options=options,remote=remote,timeout=timeout)
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     try:
         deadline = time.monotonic() + timeout + 2
         acknowledgement = b''

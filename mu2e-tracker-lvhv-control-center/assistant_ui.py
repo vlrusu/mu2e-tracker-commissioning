@@ -78,7 +78,8 @@ class AssistantPane(ttk.Frame):
             self.sources=SyntheticSources(options.synthetic_dir,{config['slot']:connection for config,connection in app.connections})
         else:
             self.sources = Sources(service_token=service_token, ssh_target=options.ots_ssh,
-                                   ssh_jump=options.ots_jump,panel_key_store=self.panel_key_store,panel_backend=panel_backend)
+                                   ssh_jump=options.ots_jump,panel_key_store=self.panel_key_store,panel_backend=panel_backend,
+                                   psu_connections={config['host']:config for config,_ in app.connections})
         if synthetic and panel_backend is not None:
             self.sources.panel=panel_backend.panel
             self.sources.update_panel_note=panel_backend.update_panel_note
