@@ -4,11 +4,13 @@ import copy
 import io
 import queue
 import threading
+import webbrowser
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from tkinter.scrolledtext import ScrolledText
 
 from panel_database import MAX_IMAGE, image_type
+from panel_source_links import TextSourceLinks, SourceLinkList
 
 
 class PanelRegisterTab(ttk.Frame):
@@ -62,10 +64,13 @@ class PanelRegisterTab(ttk.Frame):
         label = ttk.Entry(editor, textvariable=self.label); label.pack(fill='x'); self.edit_widgets.append((label, 'normal'))
         ttk.Label(editor, text='Note').pack(anchor='w', pady=(5, 0))
         self.note = ScrolledText(editor, height=7, width=45, wrap='word'); self.note.pack(fill='both', expand=True)
+        self.note_links = TextSourceLinks(self.note, self.open_source)
         self.edit_widgets.append((self.note, 'normal'))
         ttk.Label(editor, text='Source / evidence').pack(anchor='w', pady=(5, 0))
         self.source = tk.StringVar()
         source = ttk.Entry(editor, textvariable=self.source); source.pack(fill='x'); self.edit_widgets.append((source, 'normal'))
+        self.source_links = SourceLinkList(editor, self.source, self.open_source)
+        self.source_links.pack(fill='x')
         self.instruction = ttk.Label(editor, text='', wraplength=570); self.instruction.pack(anchor='w', pady=5)
         history = ttk.Frame(pages, padding=5); pages.add(history, text='History')
         self.history = ttk.Treeview(history, columns=('time', 'status', 'author'), show='headings', height=5)
@@ -75,6 +80,7 @@ class PanelRegisterTab(ttk.Frame):
         self.history.bind('<<TreeviewSelect>>', self.show_history)
         self.history_text = ScrolledText(history, height=9, width=45, wrap='word', state='disabled')
         self.history_text.pack(fill='both', expand=True, pady=4)
+        self.history_links = TextSourceLinks(self.history_text, self.open_source)
         ttk.Button(history, text='View selected revision images', command=self.history_images).pack(anchor='w')
         images = ttk.Frame(pages, padding=5); pages.add(images, text='Images')
         ttk.Label(images, text='Up to 8 images · PNG, JPEG, WebP · 5 MiB each').pack(anchor='w')
@@ -96,6 +102,14 @@ class PanelRegisterTab(ttk.Frame):
         self.status.pack(side='left', fill='x', expand=True)
         self._poll_id = self.after(80, self.poll)
         self._editable(False)
+
+    def open_source(self, url):
+        try:
+            if webbrowser.open(url, new=2):
+                return
+        except (OSError, webbrowser.Error):
+            pass
+        self.status.configure(text='Could not open the source link. Copy its URL into your browser.')
 
     def activate(self):
         if not self.loaded and not self.busy: self.refresh()

@@ -87,7 +87,8 @@
         "requirements-lock.txt",
         "psu-connections.json",
         "hv-off-defaults.json",
-        "trip-reset-guards.json"
+        "trip-reset-guards.json",
+        "panel_source_links.py"
       ]
     },
     "analysis": {
