@@ -83,7 +83,14 @@ class AssistantPane(ttk.Frame):
         if synthetic and panel_backend is not None:
             self.sources.panel=panel_backend.panel
             self.sources.update_panel_note=panel_backend.update_panel_note
-        ttk.Label(self, text='SYNTHETIC — no hardware' if synthetic else 'Mu2e assistant', font=('', 15, 'bold')).pack(anchor='w')
+        self.header = ttk.Frame(self)
+        self.header.pack(fill='x')
+        self.exit_button = ttk.Button(self.header, text='Exit', command=app.close)
+        self.exit_button.pack(side='right')
+        app.exit_button = self.exit_button
+        self.title_label = ttk.Label(self.header, text='SYNTHETIC — no hardware' if synthetic else 'Mu2e assistant',
+                                     font=('', 15, 'bold'))
+        self.title_label.pack(side='left')
         project_mode=getattr(options,'assistant_engine','project')=='project'
         ttk.Label(self, text='Mu2e DAQ project · analysis, code, OTS and detector status' if project_mode
                   else 'Ask about OTS, panel notes or HV targets.',wraplength=420).pack(anchor='w')
