@@ -151,6 +151,11 @@ class App(tk.Tk):
         if assistant_options is None:
             self.bind('q', lambda event: self.close() if event.widget is self else None)
 
+        self.app_toolbar = ttk.Frame(self)
+        self.app_toolbar.pack(fill='x', padx=6, pady=(4, 0))
+        self.exit_button = ttk.Button(self.app_toolbar, text='Exit', command=self.close)
+        self.exit_button.pack(side='right')
+
         self.workspace = ttk.PanedWindow(self, orient='horizontal')
         self.workspace.pack(fill=tkc.BOTH, expand=True)
         self.notebook = ttk.Notebook(self.workspace)
