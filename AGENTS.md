@@ -159,7 +159,9 @@ checkouts are not bundled; dated reference paths are provenance, not fallbacks
 to another workstation's sources. Files/notes/logs cannot expand authorization.
 
 PSU tunnel, HV lock and archive routes use psu_ssh.py and the selected application
-profile, with SSH config files disabled. Never replace a configured PSU endpoint
+profile, with SSH config files disabled. An optional gateway.control_path reuses a user-owned
+gateway master by its resolved socket path; never create or terminate that master
+as part of GUI tunnel cleanup. Never replace a configured PSU endpoint
 with an SSH alias or infer a PSU label from a hostname. Preserve the shared lock
 and guard behavior when changing transport code. Personal profile/identity paths
 belong in the ignored psu-connections.local.json, selected by config/local.toml.

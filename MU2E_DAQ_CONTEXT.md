@@ -60,4 +60,9 @@ so they never depend on a user's SSH config aliases. Credentials remain in SSH
 agent/default keys, optional external identity files and Kerberos tickets; host-key
 checking remains enabled. Logical PSU labels stay independent of network endpoints
 so mappings, calibrated DAC inputs and reset guards retain their identities.
+An optional gateway.control_path selects an existing user-owned gateway SSH
+master by its resolved socket path. Missing/null leaves sharing disabled; an
+unavailable socket falls back to fresh SSH. The app never owns or terminates
+that master. This applies to GUI tunnels, HV locks and PSU archive readers;
+configured endpoint identities and operational guards stay unchanged.
 OTS/Panel Register/run-time routes retain their separate setup.

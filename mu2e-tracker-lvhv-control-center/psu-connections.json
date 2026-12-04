@@ -117,7 +117,8 @@
       "hostname": "mu2egateway01.fnal.gov",
       "user": null,
       "port": 22,
-      "identity_file": null
+      "identity_file": null,
+      "control_path": null
     },
     "identity_file": null,
     "gssapi_authentication": true,

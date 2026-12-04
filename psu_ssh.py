@@ -37,6 +37,19 @@ def _identity(value):
     return str(path)
 
 
+def _control_path(value):
+    if value is None:
+        return None
+    # Store the resolved socket path printed by ssh -G. Percent tokens would
+    # also be interpreted by the outer SSH client's ProxyCommand expansion.
+    if not isinstance(value,str) or not value.strip() or any(c in value for c in ('\n','\r','\x00','%')):
+        raise ValueError('Expected a resolved SSH control socket path (no percent tokens)')
+    path=Path(value).expanduser()
+    if not path.is_absolute():
+        raise ValueError('SSH control socket paths must be absolute or start with ~/')
+    return str(path)
+
+
 def normalize_ssh(settings):
     fields={'user','port','gateway','identity_file','gssapi_authentication','gssapi_delegate_credentials'}
     if not isinstance(settings,dict) or set(settings)!=fields:
@@ -48,10 +61,12 @@ def normalize_ssh(settings):
             raise ValueError(field+' must be true or false')
     gateway=settings['gateway']
     if gateway is not None:
-        if not isinstance(gateway,dict) or set(gateway)!={'hostname','user','port','identity_file'}:
-            raise ValueError('Expected gateway hostname, user, port and identity_file (or null gateway)')
+        required={'hostname','user','port','identity_file'}
+        if not isinstance(gateway,dict) or not required <= set(gateway) <= required | {'control_path'}:
+            raise ValueError('Expected gateway hostname, user, port, identity_file and optional control_path (or null gateway)')
         result['gateway']=dict(hostname=validate_hostname(gateway['hostname']),user=_user(gateway['user']),
-                               port=_port(gateway['port']),identity_file=_identity(gateway['identity_file']))
+                               port=_port(gateway['port']),identity_file=_identity(gateway['identity_file']),
+                               control_path=_control_path(gateway.get('control_path')))
     return result
 
 
@@ -73,6 +88,10 @@ def ssh_command(connection, *, options=(), remote=(), timeout=10):
     gateway=settings['gateway']
     if gateway is not None:
         jump=endpoint(gateway['user'],gateway['port'],gateway['identity_file'])
+        if gateway['control_path'] is not None:
+            # Reuse a user-owned gateway master, without creating/terminating
+            # it. OpenSSH falls back to a fresh connection if it is unavailable.
+            jump+=['-S',gateway['control_path'],'-o','ControlMaster=no']
         jump+=['-W','%h:%p',gateway['hostname']]
         command+=['-o','ProxyCommand='+shlex.join(jump)]
     else:

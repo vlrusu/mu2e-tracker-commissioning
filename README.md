@@ -156,6 +156,12 @@ identity files, Kerberos tickets and normal known-host checking. Key contents
 are never read by the app or stored in configuration. With BatchMode enabled,
 passwords/encrypted-key prompts must be handled through site authentication first.
 
+To reuse an existing gateway SSH connection, set the optional gateway.control_path
+in your personal profile to its resolved ControlPath socket filename (see INSTALL).
+The app keeps both endpoints explicit, leaves the shared master running on exit,
+and attempts a fresh gateway connection if the socket is unavailable. A null or
+missing control_path keeps sharing disabled.
+
 For personal settings, copy the profile to psu-connections.local.json in the same
 GUI directory and select it with [gui] config = "psu-connections.local.json" in
 config/local.toml. Both files are ignored. Keep measured calibrations and the

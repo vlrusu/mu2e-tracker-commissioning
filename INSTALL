@@ -237,7 +237,8 @@ The top-level ssh block configures both hops:
         "hostname": "mu2egateway01.fnal.gov",
         "user": null,
         "port": 22,
-        "identity_file": null
+        "identity_file": null,
+        "control_path": null
       },
       "identity_file": null,
       "gssapi_authentication": true,
@@ -257,6 +258,25 @@ the relevant identity_file field. Set it separately for the gateway if necessary
 The application stores paths only and never reads/copies private-key contents.
 GSSAPI authentication/delegation are configured above; use your site's approved
 ticket procedure. BatchMode cannot prompt for passwords or encrypted-key secrets.
+
+To reuse an existing gateway SSH connection, set gateway.control_path in your
+personal profile to its resolved ControlPath socket filename. Find it with:
+
+    ssh -G YOUR_FNAL_USERNAME@mu2egateway01.fnal.gov | awk '$1 == "controlpath" {print $2}'
+
+Copy the printed absolute path into the JSON, for example:
+
+    "control_path": "/home/YOUR_USERNAME/.ssh/gateway.sock"
+
+Use the socket for the same gateway hostname, username and port configured in
+this profile. Store the resolved filename, not a %C/%h template. A missing or
+null field leaves connection sharing disabled. The app uses the socket only
+for the gateway hop; PSU destinations/users remain explicit. It does not read
+SSH configuration during launch, create a master, or close your existing master
+when the GUI exits. If the socket is unavailable, OpenSSH attempts a fresh
+connection, which still requires a working network route and authentication.
+The same setting covers GUI tunnels, HV locks and PSU archive reads. Connection
+sharing does not change any hardware or reset authorization.
 
 Personal overrides without modifying the shared profile:
 
